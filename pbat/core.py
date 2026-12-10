@@ -941,12 +941,20 @@ def macro_where(name, args, kwargs, ret, opts: Opts, ctx: Ctx, githubdata: Githu
     return "\n".join(res) + "\n"
 
 def macro_assert(name, args, kwargs, ret, opts: Opts, ctx: Ctx, githubdata: GithubData):
-    lines1 = []
-    lines2 = []
-    for arg in args:
-        lines1.append('where {} > NUL 2>&1 || echo {} not found\n'.format(arg, arg))
-        lines2.append('where {} > NUL 2>&1 || exit /b\n'.format(arg, arg))
-    return "\n".join(lines1) + "\n" + "\n".join(lines2) + "\n"
+
+    exe = args[0]
+    
+    if len(args) < 2:
+        msg = "{} not found".format(exe)
+    else:
+        msg = args[1]
+    
+    return """where {} >NUL 2>NUL || (
+    echo {}
+    exit /b
+)
+""".format(exe, msg)
+
 
 def macro_if_arg(name, args, kwargs, ret, opts: Opts, ctx: Ctx, githubdata: GithubData):
     value, defname = args
